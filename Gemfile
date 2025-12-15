@@ -7,7 +7,7 @@ gem "propshaft"
 # Use MySQL as the database for Active Record
 gem "mysql2", "~> 0.5"
 # HAML templating
-gem "haml-rails", "~> 2.0"
+gem "haml-rails", "~> 3.0"
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
 # Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]

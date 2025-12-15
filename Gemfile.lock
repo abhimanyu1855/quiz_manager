@@ -112,7 +112,7 @@ GEM
     dotenv (3.2.0)
     drb (2.2.3)
     ed25519 (1.4.0)
-    erb (6.0.0)
+    erb (6.0.1)
     erubi (1.13.1)
     et-orbi (1.4.0)
       tzinfo
@@ -133,7 +133,7 @@ GEM
       temple (>= 0.8.2)
       thor
       tilt
-    haml-rails (2.1.0)
+    haml-rails (3.0.0)
       actionpack (>= 5.1)
       activesupport (>= 5.1)
       haml (>= 4.0.6)
@@ -407,7 +407,7 @@ DEPENDENCIES
   bundler-audit
   capybara
   debug
-  haml-rails (~> 2.0)
+  haml-rails (~> 3.0)
   image_processing (~> 1.2)
   importmap-rails
   jbuilder
