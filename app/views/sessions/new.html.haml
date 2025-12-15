@@ -1,0 +1,23 @@
+.auth-page
+  .auth-container
+    .auth-header
+      %h1.auth-title 🔐 Login
+      %p.auth-subtitle Welcome back! Please sign in to continue.
+
+    = form_tag login_path, method: :post, class: "auth-form" do
+      .form-group
+        %label.form-label{ for: "email" } Email
+        %input.form-input#email{ type: "email", name: "email", placeholder: "Enter your email...", required: true, autofocus: true }
+
+      .form-group
+        %label.form-label{ for: "password" } Password
+        %input.form-input#password{ type: "password", name: "password", placeholder: "Enter your password...", required: true }
+
+      .form-actions
+        %button.btn.btn-primary.btn-lg.btn-block{ type: "submit" } Sign In
+
+    .auth-footer
+      %p
+        Don't have an account?
+        = link_to "Sign up", signup_path, class: "auth-link"
+

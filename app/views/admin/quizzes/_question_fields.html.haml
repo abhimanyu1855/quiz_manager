@@ -1,0 +1,43 @@
+.question-block{ data: { question_index: index } }
+  .question-header-row
+    %h3.question-label Question ##{index + 1}
+    %button.btn.btn-sm.btn-danger{ type: "button", onclick: "removeQuestion(this)" } Remove
+
+  = f.hidden_field :id
+  = f.hidden_field :_destroy, class: "destroy-field"
+
+  .form-group
+    = f.label :content, "Question Text", class: "form-label"
+    = f.text_area :content, class: "form-input form-textarea", rows: 2, placeholder: "Enter your question..."
+
+  .form-group
+    = f.label :question_type, "Question Type", class: "form-label"
+    = f.select :question_type, Question::TYPES.map { |k, v| [v, k] }, {}, class: "form-input form-select", onchange: "updateQuestionType(this)"
+
+  - if f.object.question_type == 'mcq'
+    .options-container{ data: { type: "mcq" } }
+      %label.form-label Options (click ✓ to mark correct answer)
+      .options-list-input
+        - f.object.options.each_with_index do |option, o_index|
+          .option-input-row
+            %input.form-input.option-input{ type: "text", name: "quiz[questions_attributes][#{index}][options_attributes][#{o_index}][content]", value: option.content, placeholder: "Option text..." }
+            %input{ type: "hidden", name: "quiz[questions_attributes][#{index}][options_attributes][#{o_index}][id]", value: option.id }
+            %button.btn.btn-sm.btn-correct{ type: "button", onclick: "markCorrect(this)", title: "Mark as correct", class: option.content == f.object.correct_answer ? 'active' : '' } ✓
+            %button.btn.btn-sm.btn-danger{ type: "button", onclick: "removeOption(this)" } ×
+      %button.btn.btn-sm.btn-outline{ type: "button", onclick: "addOption(this)" } + Add Option
+      = f.hidden_field :correct_answer, class: "correct-answer-hidden"
+  - elsif f.object.question_type == 'true_false'
+    .true-false-container
+      %label.form-label Correct Answer
+      .radio-group
+        %label.radio-label
+          = f.radio_button :correct_answer, 'true', class: "form-radio"
+          True
+        %label.radio-label
+          = f.radio_button :correct_answer, 'false', class: "form-radio"
+          False
+  - else
+    .correct-answer-container
+      %label.form-label Correct Answer
+      = f.text_field :correct_answer, class: "form-input", placeholder: "Enter the correct answer..."
+

@@ -1,0 +1,27 @@
+.public-header
+  %h1.page-title
+    %span.title-icon 🎯
+    Available Quizzes
+  %p.page-subtitle Test your knowledge with our curated quizzes
+
+.quizzes-grid.public-grid
+  - if @quizzes.any?
+    - @quizzes.each do |quiz|
+      .quiz-card.public-card
+        .quiz-card-header
+          %h3.quiz-title= quiz.title
+        .quiz-card-body
+          - if quiz.description.present?
+            %p.quiz-description= truncate(quiz.description, length: 120)
+          .quiz-meta
+            %span.meta-item
+              %span.meta-icon 📝
+              = pluralize(quiz.questions.size, 'question')
+        .quiz-card-actions
+          = link_to "Take Quiz →", quiz_path(quiz), class: "btn btn-primary btn-block"
+  - else
+    .empty-state
+      %p.empty-icon 🎓
+      %h3 No quizzes available
+      %p Check back later for new quizzes!
+

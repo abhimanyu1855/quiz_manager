@@ -1,0 +1,50 @@
+!!!
+%html
+  %head
+    %meta{charset: "utf-8"}
+    %meta{name: "viewport", content: "width=device-width,initial-scale=1"}
+    %title Quiz Manager
+    %meta{name: "apple-mobile-web-app-capable", content: "yes"}
+    %meta{name: "mobile-web-app-capable", content: "yes"}
+    = csrf_meta_tags
+    = csp_meta_tag
+    = stylesheet_link_tag "application", "data-turbo-track": "reload"
+    = javascript_importmap_tags
+
+  %body
+    %nav.navbar
+      .navbar-container
+        %a.navbar-brand{href: root_path}
+          %span.brand-icon 🧠
+          Quiz Manager
+        .navbar-links
+          = link_to "Browse Quizzes", quizzes_path, class: "nav-link"
+          
+          - if logged_in?
+            - if admin?
+              = link_to "Dashboard", admin_dashboard_path, class: "nav-link"
+              = link_to "Manage Quizzes", admin_quizzes_path, class: "nav-link admin-link"
+            - else
+              = link_to "My Results", my_results_path, class: "nav-link"
+            
+            .user-menu
+              %span.user-greeting
+                Hello,
+                %strong= current_user.name
+                - if admin?
+                  %span.role-badge.admin Admin
+              = link_to "Logout", logout_path, method: :delete, class: "nav-link logout-link"
+          - else
+            = link_to "Login", login_path, class: "nav-link"
+            = link_to "Sign Up", signup_path, class: "nav-link signup-link"
+
+    %main.main-content
+      - if flash[:notice]
+        .flash.flash-notice= flash[:notice]
+      - if flash[:alert]
+        .flash.flash-alert= flash[:alert]
+      = yield
+
+    %footer.footer
+      .footer-container
+        %p © #{Time.current.year} Quiz Manager. Built with Ruby on Rails.

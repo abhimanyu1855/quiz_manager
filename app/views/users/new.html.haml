@@ -1,0 +1,38 @@
+.auth-page
+  .auth-container
+    .auth-header
+      %h1.auth-title 🎯 Create Account
+      %p.auth-subtitle Join Quiz Manager to take quizzes and track your progress.
+
+    = form_with model: @user, url: signup_path, local: true, class: "auth-form" do |f|
+      - if @user.errors.any?
+        .error-messages
+          %h3= "#{pluralize(@user.errors.count, 'error')} prevented your account from being created:"
+          %ul
+            - @user.errors.full_messages.each do |message|
+              %li= message
+
+      .form-group
+        = f.label :name, class: "form-label"
+        = f.text_field :name, class: "form-input", placeholder: "Enter your name...", required: true, autofocus: true
+
+      .form-group
+        = f.label :email, class: "form-label"
+        = f.email_field :email, class: "form-input", placeholder: "Enter your email...", required: true
+
+      .form-group
+        = f.label :password, class: "form-label"
+        = f.password_field :password, class: "form-input", placeholder: "Create a password (min 6 characters)...", required: true
+
+      .form-group
+        = f.label :password_confirmation, "Confirm Password", class: "form-label"
+        = f.password_field :password_confirmation, class: "form-input", placeholder: "Confirm your password...", required: true
+
+      .form-actions
+        = f.submit "Create Account", class: "btn btn-primary btn-lg btn-block"
+
+    .auth-footer
+      %p
+        Already have an account?
+        = link_to "Sign in", login_path, class: "auth-link"
+

@@ -1,0 +1,47 @@
+.quiz-take-page
+  = link_to "← Back to Quizzes", quizzes_path, class: "back-link"
+
+  .quiz-intro
+    %h1.quiz-title= @quiz.title
+    - if @quiz.description.present?
+      %p.quiz-description= @quiz.description
+    .quiz-info
+      %span.info-badge
+        %span.badge-icon 📝
+        = pluralize(@questions.size, 'question')
+
+  = form_tag quiz_attempts_path(@quiz), method: :post, class: "quiz-form-public", id: "quiz-form" do
+    .questions-take-list
+      - @questions.each_with_index do |question, index|
+        .question-take-card{ data: { question_id: question.id } }
+          .question-take-header
+            %span.question-number Q#{index + 1}
+            %span.question-type-badge= question.type_label
+          
+          %p.question-text= question.content
+
+          .question-answer
+            - case question.question_type
+            - when 'mcq'
+              .options-take
+                - question.options.ordered.each do |option|
+                  %label.option-take-label
+                    %input.option-radio{ type: "radio", name: "answers[#{question.id}]", value: option.content }
+                    %span.option-text= option.content
+            - when 'true_false'
+              .options-take
+                %label.option-take-label
+                  %input.option-radio{ type: "radio", name: "answers[#{question.id}]", value: "true" }
+                  %span.option-text True
+                %label.option-take-label
+                  %input.option-radio{ type: "radio", name: "answers[#{question.id}]", value: "false" }
+                  %span.option-text False
+            - when 'text'
+              .text-answer-input
+                %input.form-input.text-answer{ type: "text", name: "answers[#{question.id}]", placeholder: "Type your answer here..." }
+
+    .quiz-submit-section
+      %button.btn.btn-primary.btn-lg.btn-submit{ type: "submit" }
+        Submit Quiz
+        %span.submit-icon →
+

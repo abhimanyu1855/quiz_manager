@@ -1,0 +1,81 @@
+.admin-header
+  %h1.page-title 📊 Admin Dashboard
+  %p.page-subtitle Overview of all quiz activity
+
+.stats-grid
+  .stat-card
+    .stat-icon 📚
+    .stat-content
+      %h3.stat-value= @total_quizzes
+      %p.stat-label Total Quizzes
+  .stat-card
+    .stat-icon ✅
+    .stat-content
+      %h3.stat-value= @published_quizzes
+      %p.stat-label Published
+  .stat-card
+    .stat-icon 👥
+    .stat-content
+      %h3.stat-value= @total_users
+      %p.stat-label Registered Users
+  .stat-card
+    .stat-icon 📝
+    .stat-content
+      %h3.stat-value= @total_attempts
+      %p.stat-label Quiz Attempts
+
+.dashboard-section
+  %h2.section-title Quiz Performance
+
+  - if @quiz_stats.any?
+    .quiz-stats-table
+      %table.data-table
+        %thead
+          %tr
+            %th Quiz
+            %th Attempts
+            %th Avg Score
+        %tbody
+          - @quiz_stats.each do |stat|
+            %tr
+              %td= stat[:quiz].title
+              %td= stat[:attempts_count]
+              %td
+                .progress-bar
+                  .progress-fill{ style: "width: #{stat[:avg_score]}%" }
+                %span.progress-text= "#{stat[:avg_score]}%"
+  - else
+    .empty-state.small
+      %p No quiz data yet.
+
+.dashboard-section
+  %h2.section-title Recent Attempts
+
+  - if @recent_attempts.any?
+    .attempts-table
+      %table.data-table
+        %thead
+          %tr
+            %th User
+            %th Quiz
+            %th Score
+            %th Date
+            %th Actions
+        %tbody
+          - @recent_attempts.each do |attempt|
+            %tr
+              %td
+                .user-info
+                  %span.user-name= attempt.user.name
+                  %span.user-email= attempt.user.email
+              %td= attempt.quiz.title
+              %td
+                %span.score-badge{ class: attempt.percentage >= 70 ? 'high' : (attempt.percentage >= 40 ? 'medium' : 'low') }
+                  = "#{attempt.score}/#{attempt.total_questions} (#{attempt.percentage}%)"
+              %td= attempt.completed_at&.strftime('%b %d, %Y %H:%M')
+              %td
+                = link_to "View Details", quiz_attempt_path(attempt.quiz, attempt), class: "btn btn-sm btn-outline"
+  - else
+    .empty-state.small
+      %p No quiz attempts yet.
+

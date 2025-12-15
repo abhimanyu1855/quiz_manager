@@ -1,0 +1,52 @@
+.results-page
+  = link_to "← Take Another Quiz", quizzes_path, class: "back-link"
+
+  .results-header
+    %h1.results-title Quiz Results
+    %h2.quiz-name= @quiz.title
+
+  .score-card
+    .score-circle{ class: @attempt.percentage >= 70 ? 'high' : (@attempt.percentage >= 40 ? 'medium' : 'low') }
+      %span.score-number= @attempt.percentage
+      %span.score-percent %
+    .score-details
+      %p.score-fraction
+        %strong= @attempt.score
+        out of
+        %strong= @attempt.total_questions
+        correct
+      %p.score-message
+        - if @attempt.percentage >= 70
+          🎉 Excellent work!
+        - elsif @attempt.percentage >= 40
+          👍 Good effort!
+        - else
+          📚 Keep practicing!
+
+  .answers-review
+    %h3.section-title Review Your Answers
+
+    .answers-list
+      - @answers.each_with_index do |answer, index|
+        .answer-card{ class: answer.is_correct ? 'correct' : 'incorrect' }
+          .answer-header
+            %span.question-number Q#{index + 1}
+            %span.answer-status{ class: answer.is_correct ? 'correct' : 'incorrect' }
+              = answer.is_correct ? '✓ Correct' : '✗ Incorrect'
+          
+          %p.question-text= answer.question.content
+
+          .answer-details
+            .your-answer
+              %strong Your Answer:
+              %span= answer.response.present? ? answer.response : '(No answer)'
+            
+            - unless answer.is_correct
+              .correct-answer
+                %strong Correct Answer:
+                %span= answer.question.correct_answer
+
+  .results-actions
+    = link_to "Try Again", quiz_path(@quiz), class: "btn btn-outline btn-lg"
+    = link_to "Browse More Quizzes", quizzes_path, class: "btn btn-primary btn-lg"
+

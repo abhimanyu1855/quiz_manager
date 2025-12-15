@@ -1,0 +1,7 @@
+.admin-header
+  = link_to "← Back to Quizzes", admin_quizzes_path, class: "back-link"
+
+%h1.page-title Create New Quiz
+
+= render 'form', quiz: @quiz
+

@@ -1,0 +1,56 @@
+.admin-header
+  = link_to "← Back to Quizzes", admin_quizzes_path, class: "back-link"
+  .header-actions
+    = link_to "Edit Quiz", edit_admin_quiz_path(@quiz), class: "btn btn-outline"
+    = link_to @quiz.published ? "Unpublish" : "Publish", toggle_publish_admin_quiz_path(@quiz), method: :patch, class: "btn #{@quiz.published ? 'btn-warning' : 'btn-success'}"
+
+.quiz-detail
+  .quiz-detail-header
+    %span.status-badge.large{ class: @quiz.published ? 'published' : 'draft' }
+      = @quiz.published ? 'Published' : 'Draft'
+    %h1.quiz-title= @quiz.title
+    - if @quiz.description.present?
+      %p.quiz-description= @quiz.description
+
+  .questions-section
+    %h2.section-title
+      Questions
+      %span.count (#{@quiz.questions.size})
+
+    - if @quiz.questions.any?
+      .questions-list
+        - @quiz.questions.ordered.each_with_index do |question, index|
+          .question-card
+            .question-header
+              %span.question-number Q#{index + 1}
+              %span.question-type= question.type_label
+            .question-content
+              %p.question-text= question.content
+              
+              - case question.question_type
+              - when 'mcq'
+                %ul.options-list
+                  - question.options.ordered.each do |option|
+                    %li.option-item{ class: option.content == question.correct_answer ? 'correct' : '' }
+                      = option.content
+                      - if option.content == question.correct_answer
+                        %span.correct-mark ✓
+              - when 'true_false'
+                %ul.options-list
+                  %li.option-item{ class: question.correct_answer == 'true' ? 'correct' : '' }
+                    True
+                    - if question.correct_answer == 'true'
+                      %span.correct-mark ✓
+                  %li.option-item{ class: question.correct_answer == 'false' ? 'correct' : '' }
+                    False
+                    - if question.correct_answer == 'false'
+                      %span.correct-mark ✓
+              - when 'text'
+                .correct-answer
+                  %strong Correct Answer:
+                  = question.correct_answer
+    - else
+      .empty-state.small
+        %p No questions added yet.
+        = link_to "Add Questions", edit_admin_quiz_path(@quiz), class: "btn btn-primary btn-sm"
+

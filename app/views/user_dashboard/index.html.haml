@@ -1,0 +1,52 @@
+.user-dashboard
+  .dashboard-header
+    %h1.page-title 📈 My Results
+    %p.page-subtitle Track your quiz performance
+
+  .stats-grid
+    .stat-card
+      .stat-icon 🎯
+      .stat-content
+        %h3.stat-value= @total_quizzes_taken
+        %p.stat-label Quizzes Taken
+    .stat-card
+      .stat-icon 📊
+      .stat-content
+        %h3.stat-value= "#{@average_score}%"
+        %p.stat-label Average Score
+    .stat-card
+      .stat-icon 🏆
+      .stat-content
+        %h3.stat-value= "#{@best_score}%"
+        %p.stat-label Best Score
+
+  .dashboard-section
+    %h2.section-title My Quiz History
+
+    - if @attempts.any?
+      .attempts-list
+        - @attempts.each do |attempt|
+          .attempt-card
+            .attempt-header
+              %h3.quiz-title= attempt.quiz.title
+              %span.attempt-date= attempt.completed_at&.strftime('%b %d, %Y at %H:%M')
+            .attempt-body
+              .score-display{ class: attempt.percentage >= 70 ? 'high' : (attempt.percentage >= 40 ? 'medium' : 'low') }
+                %span.score-value= attempt.percentage
+                %span.score-percent %
+              .score-details
+                %p
+                  %strong= attempt.score
+                  out of
+                  %strong= attempt.total_questions
+                  correct
+            .attempt-actions
+              = link_to "View Details", quiz_attempt_path(attempt.quiz, attempt), class: "btn btn-outline"
+              = link_to "Retake Quiz", quiz_path(attempt.quiz), class: "btn btn-primary"
+    - else
+      .empty-state
+        %p.empty-icon 🎓
+        %h3 No quizzes taken yet
+        %p Start taking quizzes to see your results here!
+        = link_to "Browse Quizzes", quizzes_path, class: "btn btn-primary"
+

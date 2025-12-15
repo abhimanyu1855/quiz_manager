@@ -1,0 +1,71 @@
+= form_with model: [:admin, quiz], local: true, class: "quiz-form", data: { controller: "quiz-form" } do |f|
+  - if quiz.errors.any?
+    .error-messages
+      %h3= "#{pluralize(quiz.errors.count, 'error')} prevented this quiz from being saved:"
+      %ul
+        - quiz.errors.full_messages.each do |message|
+          %li= message
+
+  .form-section
+    %h2.section-title Quiz Details
+
+    .form-group
+      = f.label :title, class: "form-label"
+      = f.text_field :title, class: "form-input", placeholder: "Enter quiz title..."
+
+    .form-group
+      = f.label :description, class: "form-label"
+      = f.text_area :description, class: "form-input form-textarea", rows: 3, placeholder: "Optional description..."
+
+    .form-group.checkbox-group
+      = f.check_box :published, class: "form-checkbox"
+      = f.label :published, "Publish this quiz", class: "checkbox-label"
+
+  .form-section
+    %h2.section-title
+      Questions
+      %button.btn.btn-sm.btn-outline{ type: "button", onclick: "addQuestion()" } + Add Question
+
+    #questions-container
+      - quiz.questions.each_with_index do |question, q_index|
+        = f.fields_for :questions, question do |qf|
+          = render 'question_fields', f: qf, index: q_index
+
+  .form-actions
+    = f.submit quiz.new_record? ? "Create Quiz" : "Update Quiz", class: "btn btn-primary btn-lg"
+    = link_to "Cancel", admin_quizzes_path, class: "btn btn-outline btn-lg"
+
+%template#question-template
+  .question-block{ data: { question_index: "QUESTION_INDEX" } }
+    .question-header-row
+      %h3.question-label Question #QUESTION_NUMBER
+      %button.btn.btn-sm.btn-danger{ type: "button", onclick: "removeQuestion(this)" } Remove
+
+    .form-group
+      %label.form-label Question Text
+      %textarea.form-input.form-textarea{ name: "quiz[questions_attributes][QUESTION_INDEX][content]", rows: 2, placeholder: "Enter your question..." }
+
+    .form-group
+      %label.form-label Question Type
+      %select.form-input.form-select{ name: "quiz[questions_attributes][QUESTION_INDEX][question_type]", onchange: "updateQuestionType(this)" }
+        %option{ value: "mcq" } Multiple Choice
+        %option{ value: "true_false" } True/False
+        %option{ value: "text" } Text Answer
+
+    .options-container{ data: { type: "mcq" } }
+      %label.form-label Options (click to mark correct answer)
+      .options-list-input
+      %button.btn.btn-sm.btn-outline{ type: "button", onclick: "addOption(this)" } + Add Option
+
+    .correct-answer-container{ style: "display: none;" }
+      %label.form-label Correct Answer
+      %input.form-input{ type: "text", name: "quiz[questions_attributes][QUESTION_INDEX][correct_answer]", placeholder: "Enter the correct answer..." }
+
+    %input{ type: "hidden", name: "quiz[questions_attributes][QUESTION_INDEX][correct_answer]", class: "correct-answer-hidden" }
+
+%template#option-template
+  .option-input-row
+    %input.form-input.option-input{ type: "text", placeholder: "Option text..." }
+    %button.btn.btn-sm.btn-correct{ type: "button", onclick: "markCorrect(this)", title: "Mark as correct" } ✓
+    %button.btn.btn-sm.btn-danger{ type: "button", onclick: "removeOption(this)" } ×
+
